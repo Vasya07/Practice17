@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="e45db2d842fb446bbeea79ce19775a7b" Name="Diagram1">
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.Appointments" Width="1.5" PointX="3" PointY="6.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.CartItems" Width="1.5" PointX="6" PointY="6.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.Manufacturers" Width="1.5" PointX="1.5" PointY="10.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.MasterServices" Width="1.5" PointX="6" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.OrderItems" Width="1.5" PointX="5.25" PointY="16.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.Orders" Width="1.5" PointX="3" PointY="16.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.Products" Width="1.5" PointX="3.75" PointY="10.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.ProductTypes" Width="1.5" PointX="1.5" PointY="13.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.Services" Width="1.5" PointX="3.75" PointY="2.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CosmicLodgeDBModel.Users" Width="1.5" PointX="0.75" PointY="6" IsExpanded="true" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__Appointme__Clien__02084FDA" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__Appointme__Maste__02FC7413" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__Appointme__Servi__03F0984C" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__CartItems__Produ__151B244E" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__CartItems__UserI__14270015" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__Products__Manufa__0F624AF8" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__MasterSer__Maste__7C4F7684" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__MasterSer__Servi__7D439ABD" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__OrderItem__Order__1CBC4616" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__OrderItem__Produ__1DB06A4F" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__Orders__UserId__19DFD96B" ManuallyRouted="false" />
+        <AssociationConnector Association="CosmicLodgeDBModel.FK__Products__Produc__0E6E26BF" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

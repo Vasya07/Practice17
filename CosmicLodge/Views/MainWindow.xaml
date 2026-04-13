@@ -1,0 +1,86 @@
+﻿<Window x:Class="CosmicLodge.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Космическая ложа" Height="800" Width="1200"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#FF2D2D3A" Padding="15">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="ProductsBtn" Content="Товары" Click="ProductsBtn_Click" 
+                Width="80" Height="30" Margin="5"/>
+                <Button x:Name="CartBtn" Content="Корзина" Click="CartBtn_Click" 
+                Width="80" Height="30" Margin="5"/>
+                <Button x:Name="LoginBtn" Content="Войти" Click="LoginBtn_Click" 
+                Width="80" Height="30" Margin="5"/>
+                <Button x:Name="AccountBtn" Content="Аккаунт" Click="AccountBtn_Click" 
+                Width="80" Height="30" Margin="5" Visibility="Collapsed"/>
+                <Button x:Name="LogoutBtn" Content="Выйти" Click="LogoutBtn_Click" 
+                Width="80" Height="30" Margin="5" Background="#E74C3C" Foreground="White" Visibility="Collapsed"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Margin="30">
+                <TextBlock Text="Добро пожаловать!" FontSize="28" FontWeight="Bold" 
+                           HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+                <Border Background="#F5F5F5" BorderBrush="#E0E0E0" 
+                        BorderThickness="1" CornerRadius="8" Padding="15">
+                    <StackPanel>
+                        <TextBlock Text="Запись на услугу" FontSize="20" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="5">
+                                <TextBlock Text="Услуга:" FontWeight="Bold"/>
+                                <ListBox x:Name="ServicesList" Height="200" Margin="0,5,0,0"
+                                         SelectionChanged="ServicesList_SelectionChanged"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="5">
+                                <TextBlock Text="Мастер:" FontWeight="Bold"/>
+                                <ListBox x:Name="MastersList" Height="200" Margin="0,5,0,0"
+                                         SelectionChanged="MastersList_SelectionChanged"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Margin="5">
+                                <TextBlock Text="Дата:" FontWeight="Bold"/>
+                                <DatePicker x:Name="DatePicker" Margin="0,5,0,0"
+                                            SelectedDateChanged="DatePicker_SelectedDateChanged"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3" Margin="5">
+                                <TextBlock Text="Время:" FontWeight="Bold"/>
+                                <ListBox x:Name="TimeSlotsList" Height="200" Margin="0,5,0,0"
+                                         SelectionChanged="TimeSlotsList_SelectionChanged">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding StringFormat=HH:mm}" Padding="5"/>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <Button x:Name="MakeAppointmentBtn" Content="Записаться" 
+                                Click="MakeAppointmentBtn_Click"
+                                HorizontalAlignment="Center" Width="200" Height="40" Margin="0,20,0,0"
+                                IsEnabled="False"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
