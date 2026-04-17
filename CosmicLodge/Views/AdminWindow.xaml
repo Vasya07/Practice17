@@ -25,7 +25,8 @@
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
                         <Button Content="Добавить" Click="AddUser_Click" Width="80" Margin="0,0,10,0"/>
                         <Button Content="Редактировать" Click="EditUser_Click" Width="100" Margin="0,0,10,0"/>
-                        <Button Content="Заморозить/Разморозить" Click="ToggleFreezeUser_Click" Width="150"/>
+                        <Button Content="Удалить" Click="DeleteUser_Click" Width="80" Margin="0,0,10,0"/>
+                        <Button Content="Заморозить" Click="ToggleFreezeUser_Click" Width="100"/>
                     </StackPanel>
 
                     <DataGrid Grid.Row="1" x:Name="UsersGrid" AutoGenerateColumns="False" IsReadOnly="True">
@@ -50,9 +51,14 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                        <Button Content="Добавить" Click="AddProduct_Click" Width="80" Margin="0,0,10,0"/>
-                        <Button Content="Редактировать" Click="EditProduct_Click" Width="100" Margin="0,0,10,0"/>
-                        <Button Content="Удалить" Click="DeleteProduct_Click" Width="80"/>
+                        <Button Content="Добавить" Click="AddProduct_Click" 
+                    Background="#4CAF50" Foreground="White" Width="80" Margin="0,0,10,0"/>
+                        <Button Content="Редактировать" Click="EditProduct_Click" 
+                    Background="#2196F3" Foreground="White" Width="100" Margin="0,0,10,0"/>
+                        <Button Content="Удалить" Click="DeleteProduct_Click" 
+                    Background="#E74C3C" Foreground="White" Width="80"/>
+                        <Button Content="Заморозить/Разморозить" Click="ToggleProductAvailable_Click" 
+                    Background="#FF9800" Foreground="White" Width="160" Margin="10,0,0,0"/>
                     </StackPanel>
 
                     <DataGrid Grid.Row="1" x:Name="ProductsGrid" AutoGenerateColumns="False" IsReadOnly="True">
@@ -60,8 +66,8 @@
                             <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="200"/>
                             <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:C}}" Width="80"/>
                             <DataGridTextColumn Header="Скидка" Binding="{Binding Discount, StringFormat={}{0}%}" Width="60"/>
-                            <DataGridTextColumn Header="Тип" Binding="{Binding ProductType.Name}" Width="100"/>
-                            <DataGridTextColumn Header="Производитель" Binding="{Binding Manufacturer.Name}" Width="120"/>
+                            <DataGridTextColumn Header="Тип" Binding="{Binding ProductTypes.Name}" Width="100"/>
+                            <DataGridTextColumn Header="Производитель" Binding="{Binding Manufacturers.Name}" Width="120"/>
                             <DataGridCheckBoxColumn Header="Доступен" Binding="{Binding IsAvailable}" Width="70"/>
                             <DataGridTextColumn Header="Остаток" Binding="{Binding StockQuantity}" Width="70"/>
                         </DataGrid.Columns>

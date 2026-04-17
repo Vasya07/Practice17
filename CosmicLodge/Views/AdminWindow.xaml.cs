@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Data.Entity;
 
 namespace CosmicLodge.Views
 {
@@ -34,7 +35,10 @@ namespace CosmicLodge.Views
 
         private void LoadProducts()
         {
-            var products = Core.Context.Products.ToList();
+            var products = Core.Context.Products
+                .Include("ProductTypes")
+                .Include("Manufacturers")
+                .ToList();
             ProductsGrid.ItemsSource = products;
         }
 
@@ -52,7 +56,7 @@ namespace CosmicLodge.Views
             var totalOrders = Core.Context.Orders.Count();
             var totalOrderRevenue = Core.Context.Orders.Sum(o => (decimal?)o.TotalAmount) ?? 0;
 
-            var stats = $"СТАТИСТИКА СИСТЕМЫ\n\n";
+            var stats = $"СТАТИСТИКА\n\n";
             stats += $"ПОЛЬЗОВАТЕЛИ:\n";
             stats += $"  Всего: {totalUsers}\n";
             stats += $"  Клиентов: {totalClients}\n";
@@ -71,6 +75,7 @@ namespace CosmicLodge.Views
             StatsText.Text = stats;
         }
 
+        #region Пользователи
         private void AddUser_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new Window
@@ -199,21 +204,268 @@ namespace CosmicLodge.Views
             LoadUsers();
             MessageBox.Show($"Пользователь {(user.IsFrozen ? "заморожен" : "разморожен")}", "Успех", MessageBoxButton.OK);
         }
+        #endregion
 
+        #region Товары
+        #region Товары
         private void AddProduct_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Функция добавления товара", "Информация", MessageBoxButton.OK);
+            var dialog = new Window
+            {
+                Title = "Новый товар",
+                Width = 400,
+                Height = 450,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+
+            var stack = new StackPanel { Margin = new Thickness(10) };
+
+            stack.Children.Add(new TextBlock { Text = "Название:", FontWeight = FontWeights.Bold });
+            var nameBox = new TextBox { Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(nameBox);
+
+            stack.Children.Add(new TextBlock { Text = "Цена:", FontWeight = FontWeights.Bold });
+            var priceBox = new TextBox { Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(priceBox);
+
+            stack.Children.Add(new TextBlock { Text = "Остаток:", FontWeight = FontWeights.Bold });
+            var stockBox = new TextBox { Text = "0", Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(stockBox);
+
+            stack.Children.Add(new TextBlock { Text = "Тип товара:", FontWeight = FontWeights.Bold });
+            var typeCombo = new ComboBox
+            {
+                ItemsSource = Core.Context.ProductTypes.ToList(),
+                DisplayMemberPath = "Name",
+                SelectedValuePath = "Id",
+                Margin = new Thickness(0, 5, 0, 5)
+            };
+            stack.Children.Add(typeCombo);
+
+            stack.Children.Add(new TextBlock { Text = "Производитель:", FontWeight = FontWeights.Bold });
+            var manufacturerBox = new TextBox { Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(manufacturerBox);
+
+            stack.Children.Add(new TextBlock { Text = "Описание:", FontWeight = FontWeights.Bold });
+            var descBox = new TextBox { Height = 60, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(descBox);
+
+            var saveBtn = new Button { Content = "Создать", Margin = new Thickness(0, 10, 0, 0), Height = 35 };
+            saveBtn.Click += (s, args) =>
+            {
+                if (string.IsNullOrWhiteSpace(nameBox.Text))
+                {
+                    MessageBox.Show("Введите название товара", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (!decimal.TryParse(priceBox.Text, out decimal price))
+                {
+                    MessageBox.Show("Введите корректную цену", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (!int.TryParse(stockBox.Text, out int stock))
+                {
+                    MessageBox.Show("Введите корректное количество", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (typeCombo.SelectedItem == null)
+                {
+                    MessageBox.Show("Выберите тип товара", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(manufacturerBox.Text))
+                {
+                    MessageBox.Show("Введите производителя", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                var manufacturer = Core.Context.Manufacturers.FirstOrDefault(m => m.Name == manufacturerBox.Text);
+                if (manufacturer == null)
+                {
+                    manufacturer = new Manufacturers
+                    {
+                        Name = manufacturerBox.Text,
+                        Country = ""
+                    };
+                    Core.Context.Manufacturers.Add(manufacturer);
+                    Core.Context.SaveChanges();
+                }
+
+                var product = new Products
+                {
+                    Name = nameBox.Text,
+                    Price = price,
+                    Discount = 0,
+                    StockQuantity = stock,
+                    ProductTypeId = (int)typeCombo.SelectedValue,
+                    ManufacturerId = manufacturer.Id,
+                    Description = descBox.Text,
+                    IsAvailable = true,
+                    Rating = 0
+                };
+                Core.Context.Products.Add(product);
+                Core.Context.SaveChanges();
+                LoadProducts();
+                dialog.Close();
+                MessageBox.Show("Товар добавлен", "Успех", MessageBoxButton.OK);
+            };
+            stack.Children.Add(saveBtn);
+
+            dialog.Content = stack;
+            dialog.ShowDialog();
         }
 
         private void EditProduct_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Функция редактирования товара", "Информация", MessageBoxButton.OK);
+            var product = ProductsGrid.SelectedItem as Products;
+            if (product == null)
+            {
+                MessageBox.Show("Выберите товар", "Информация", MessageBoxButton.OK);
+                return;
+            }
+
+            var dialog = new Window
+            {
+                Title = "Редактирование товара",
+                Width = 400,
+                Height = 450,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+
+            var stack = new StackPanel { Margin = new Thickness(10) };
+
+            stack.Children.Add(new TextBlock { Text = "Название:", FontWeight = FontWeights.Bold });
+            var nameBox = new TextBox { Text = product.Name, Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(nameBox);
+
+            stack.Children.Add(new TextBlock { Text = "Цена:", FontWeight = FontWeights.Bold });
+            var priceBox = new TextBox { Text = product.Price.ToString(), Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(priceBox);
+
+            stack.Children.Add(new TextBlock { Text = "Остаток:", FontWeight = FontWeights.Bold });
+            var stockBox = new TextBox { Text = product.StockQuantity.ToString(), Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(stockBox);
+
+            stack.Children.Add(new TextBlock { Text = "Тип товара:", FontWeight = FontWeights.Bold });
+            var typeCombo = new ComboBox
+            {
+                ItemsSource = Core.Context.ProductTypes.ToList(),
+                DisplayMemberPath = "Name",
+                SelectedValuePath = "Id",
+                SelectedItem = product.ProductTypes,
+                Margin = new Thickness(0, 5, 0, 5)
+            };
+            stack.Children.Add(typeCombo);
+
+            stack.Children.Add(new TextBlock { Text = "Производитель:", FontWeight = FontWeights.Bold });
+            var manufacturerBox = new TextBox { Text = product.Manufacturers?.Name ?? "", Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(manufacturerBox);
+
+            stack.Children.Add(new TextBlock { Text = "Описание:", FontWeight = FontWeights.Bold });
+            var descBox = new TextBox { Text = product.Description, Height = 60, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 5) };
+            stack.Children.Add(descBox);
+
+            var saveBtn = new Button { Content = "Сохранить", Margin = new Thickness(0, 10, 0, 0), Height = 35 };
+            saveBtn.Click += (s, args) =>
+            {
+                if (string.IsNullOrWhiteSpace(nameBox.Text))
+                {
+                    MessageBox.Show("Введите название товара", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (!decimal.TryParse(priceBox.Text, out decimal price))
+                {
+                    MessageBox.Show("Введите корректную цену", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (!int.TryParse(stockBox.Text, out int stock))
+                {
+                    MessageBox.Show("Введите корректное количество", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (typeCombo.SelectedItem == null)
+                {
+                    MessageBox.Show("Выберите тип товара", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(manufacturerBox.Text))
+                {
+                    MessageBox.Show("Введите производителя", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                var manufacturer = Core.Context.Manufacturers.FirstOrDefault(m => m.Name == manufacturerBox.Text);
+                if (manufacturer == null)
+                {
+                    manufacturer = new Manufacturers
+                    {
+                        Name = manufacturerBox.Text,
+                        Country = ""
+                    };
+                    Core.Context.Manufacturers.Add(manufacturer);
+                    Core.Context.SaveChanges();
+                }
+
+                product.Name = nameBox.Text;
+                product.Price = price;
+                product.StockQuantity = stock;
+                product.ProductTypeId = (int)typeCombo.SelectedValue;
+                product.ManufacturerId = manufacturer.Id;
+                product.Description = descBox.Text;
+                Core.Context.SaveChanges();
+                LoadProducts();
+                dialog.Close();
+                MessageBox.Show("Товар обновлён", "Успех", MessageBoxButton.OK);
+            };
+            stack.Children.Add(saveBtn);
+
+            dialog.Content = stack;
+            dialog.ShowDialog();
         }
+        #endregion
 
         private void DeleteProduct_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Функция удаления товара", "Информация", MessageBoxButton.OK);
+            var product = ProductsGrid.SelectedItem as Products;
+            if (product == null)
+            {
+                MessageBox.Show("Выберите товар", "Информация", MessageBoxButton.OK);
+                return;
+            }
+
+            if (MessageBox.Show($"Удалить товар '{product.Name}'?", "Подтверждение",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
+                Core.Context.Products.Remove(product);
+                Core.Context.SaveChanges();
+                LoadProducts();
+                MessageBox.Show("Товар удалён", "Успех", MessageBoxButton.OK);
+            }
         }
+
+        private void ToggleProductAvailable_Click(object sender, RoutedEventArgs e)
+        {
+            var product = ProductsGrid.SelectedItem as Products;
+            if (product == null)
+            {
+                MessageBox.Show("Выберите товар", "Информация", MessageBoxButton.OK);
+                return;
+            }
+
+            product.IsAvailable = !product.IsAvailable;
+            Core.Context.SaveChanges();
+            LoadProducts();
+            MessageBox.Show($"Товар {(product.IsAvailable ? "доступен" : "заморожен")}", "Успех", MessageBoxButton.OK);
+        }
+        #endregion
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
@@ -222,6 +474,54 @@ namespace CosmicLodge.Views
             {
                 SessionManager.Logout();
                 Close();
+            }
+        }
+        private void DeleteUser_Click(object sender, RoutedEventArgs e)
+        {
+            var user = UsersGrid.SelectedItem as Users;
+            if (user == null)
+            {
+                MessageBox.Show("Выберите пользователя", "Информация", MessageBoxButton.OK);
+                return;
+            }
+
+            if (SessionManager.CurrentUser != null && user.Id == SessionManager.CurrentUser.Id)
+            {
+                MessageBox.Show("Нельзя удалить свою учётную запись", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var result = MessageBox.Show($"Удалить пользователя '{user.FullName}' (логин: {user.Login})?\n\nВНИМАНИЕ: Все связанные записи, заказы и корзина будут удалены!",
+                "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    var cartItems = Core.Context.CartItems.Where(c => c.UserId == user.Id).ToList();
+                    Core.Context.CartItems.RemoveRange(cartItems);
+                    var orders = Core.Context.Orders.Where(o => o.UserId == user.Id).ToList();
+                    foreach (var order in orders)
+                    {
+                        var orderItems = Core.Context.OrderItems.Where(oi => oi.OrderId == order.Id).ToList();
+                        Core.Context.OrderItems.RemoveRange(orderItems);
+                    }
+                    Core.Context.Orders.RemoveRange(orders);
+                    var appointments = Core.Context.Appointments.Where(a => a.ClientId == user.Id).ToList();
+                    Core.Context.Appointments.RemoveRange(appointments);
+                    var masterServices = Core.Context.MasterServices.Where(ms => ms.MasterId == user.Id).ToList();
+                    Core.Context.MasterServices.RemoveRange(masterServices);
+                    Core.Context.Users.Remove(user);
+
+                    Core.Context.SaveChanges();
+
+                    LoadUsers();
+                    MessageBox.Show("Пользователь удалён", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ошибка при удалении: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
         }
         private void Back_Click(object sender, RoutedEventArgs e)
