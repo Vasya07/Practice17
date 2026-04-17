@@ -12,6 +12,19 @@ namespace CosmicLodge.Views
         public MasterWindow()
         {
             InitializeComponent();
+
+            if (SessionManager.CurrentUser == null)
+            {
+                MessageBox.Show("Ошибка: пользователь не авторизован", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                Close();
+                return;
+            }
+
+            Loaded += MasterWindow_Loaded;
+        }
+
+        private void MasterWindow_Loaded(object sender, RoutedEventArgs e)
+        {
             LoadAppointments();
             LoadServices();
             AppointmentsGrid.LoadingRow += AppointmentsGrid_LoadingRow;
@@ -47,39 +60,64 @@ namespace CosmicLodge.Views
 
         private void LoadAppointments()
         {
-            var appointments = Core.Context.Appointments
-                .Where(a => a.MasterId == SessionManager.CurrentUser.Id)
-                .OrderByDescending(a => a.AppointmentDateTime)
-                .ToList();
+            try
+            {
+                if (SessionManager.CurrentUser == null) return;
 
-            ApplyFilter(appointments);
+                var appointments = Core.Context.Appointments
+                    .Where(a => a.MasterId == SessionManager.CurrentUser.Id)
+                    .OrderByDescending(a => a.AppointmentDateTime)
+                    .ToList();
+
+                ApplyFilter(appointments);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки записей: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ApplyFilter(System.Collections.Generic.List<Appointments> appointments)
         {
-            var selectedFilter = (FilterCombo.SelectedItem as ComboBoxItem)?.Content.ToString();
-            var now = DateTime.Now;
-            var today = now.Date;
-
-            var filtered = appointments.AsEnumerable();
-
-            switch (selectedFilter)
+            try
             {
-                case "На сегодня":
-                    filtered = filtered.Where(a => a.AppointmentDateTime.Date == today);
-                    break;
-                case "Завершенные":
-                    filtered = filtered.Where(a => a.Status == 2);
-                    break;
-                case "Отмененные":
-                    filtered = filtered.Where(a => a.Status == 3);
-                    break;
-                default:
-                    filtered = filtered.Where(a => a.Status == 1);
-                    break;
-            }
+                if (AppointmentsGrid == null)
+                {
+                    System.Diagnostics.Debug.WriteLine("AppointmentsGrid = null!");
+                    return;
+                }
 
-            AppointmentsGrid.ItemsSource = filtered.ToList();
+                if (FilterCombo == null || appointments == null) return;
+
+                var selectedItem = FilterCombo.SelectedItem as ComboBoxItem;
+                var selectedFilter = selectedItem?.Content?.ToString();
+                var now = DateTime.Now;
+                var today = now.Date;
+
+                var filtered = appointments.AsEnumerable();
+
+                switch (selectedFilter)
+                {
+                    case "На сегодня":
+                        filtered = filtered.Where(a => a.AppointmentDateTime.Date == today);
+                        break;
+                    case "Завершенные":
+                        filtered = filtered.Where(a => a.Status == 2);
+                        break;
+                    case "Отмененные":
+                        filtered = filtered.Where(a => a.Status == 3);
+                        break;
+                    default:
+                        filtered = filtered.Where(a => a.Status == 1);
+                        break;
+                }
+
+                AppointmentsGrid.ItemsSource = filtered.ToList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка фильтрации: {ex.Message}\n{ex.StackTrace}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void FilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -89,11 +127,20 @@ namespace CosmicLodge.Views
 
         private void LoadServices()
         {
-            var services = Core.Context.MasterServices
-                .Where(ms => ms.MasterId == SessionManager.CurrentUser.Id)
-                .ToList();
+            try
+            {
+                if (SessionManager.CurrentUser == null) return;
 
-            ServicesGrid.ItemsSource = services;
+                var services = Core.Context.MasterServices
+                    .Where(ms => ms.MasterId == SessionManager.CurrentUser.Id)
+                    .ToList();
+
+                ServicesGrid.ItemsSource = services;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки услуг: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void CompleteAppointment_Click(object sender, RoutedEventArgs e)
@@ -122,6 +169,21 @@ namespace CosmicLodge.Views
                 SessionManager.Logout();
                 Close();
             }
+        }
+
+        private void AppointmentsGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var appointment = AppointmentsGrid.SelectedItem as Appointments;
+            if (appointment != null)
+            {
+                var detailWindow = new AppointmentDetailForMasterWindow(appointment, () => LoadAppointments());
+                detailWindow.ShowDialog();
+            }
+        }
+
+        private void Back_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
         }
     }
 }

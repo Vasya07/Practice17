@@ -231,22 +231,22 @@ namespace CosmicLodge.Views
         {
             var role = SessionManager.CurrentUser?.Role ?? 0;
 
-            if (role == 1) // Client
+            if (role == 1)
             {
                 var window = new AccountWindow();
                 window.ShowDialog();
             }
-            else if (role == 2) // Master
+            else if (role == 2)
             {
                 var window = new MasterWindow();
                 window.ShowDialog();
             }
-            else if (role == 3) // Manager
+            else if (role == 3)
             {
                 var window = new ManagerWindow();
                 window.ShowDialog();
             }
-            else if (role == 4) // Administrator
+            else if (role == 4)
             {
                 var window = new AdminWindow();
                 window.ShowDialog();

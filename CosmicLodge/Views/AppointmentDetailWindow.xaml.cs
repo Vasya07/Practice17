@@ -40,5 +40,10 @@ namespace CosmicLodge.Views
             DialogResult = false;
             Close();
         }
+
+        private void Back_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
     }
 }

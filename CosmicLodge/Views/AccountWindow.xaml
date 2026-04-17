@@ -4,57 +4,68 @@
         Title="Личный кабинет" Height="550" Width="750"
         WindowStartupLocation="CenterOwner">
 
-    <TabControl Margin="10">
-        <TabItem Header="Мои данные">
-            <StackPanel Margin="20">
-                <TextBlock Text="Личная информация" FontSize="20" FontWeight="Bold" Margin="0,0,0,20"/>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-                <StackPanel Orientation="Horizontal" Margin="0,5">
-                    <TextBlock Text="ФИО:" Width="100" FontWeight="Bold"/>
-                    <TextBlock x:Name="FullNameText"/>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,10,0,0">
+            <Button Content="← Назад" Click="Back_Click" Width="80" Height="30"/>
+        </StackPanel>
+
+        <TabControl Grid.Row="1" Margin="10">
+            <TabItem Header="Мои данные">
+                <StackPanel Margin="20">
+                    <TextBlock Text="Личная информация" FontSize="20" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="ФИО:" Width="100" FontWeight="Bold"/>
+                        <TextBlock x:Name="FullNameText"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="Телефон:" Width="100" FontWeight="Bold"/>
+                        <TextBlock x:Name="PhoneText"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="Логин:" Width="100" FontWeight="Bold"/>
+                        <TextBlock x:Name="LoginText"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="Роль:" Width="100" FontWeight="Bold"/>
+                        <TextBlock x:Name="RoleText"/>
+                    </StackPanel>
+
+                    <Button Content="Выйти" Click="Logout_Click" 
+                            Width="150" Height="35" Margin="0,20,0,0" 
+                            Background="#E74C3C" Foreground="White"/>
                 </StackPanel>
+            </TabItem>
 
-                <StackPanel Orientation="Horizontal" Margin="0,5">
-                    <TextBlock Text="Телефон:" Width="100" FontWeight="Bold"/>
-                    <TextBlock x:Name="PhoneText"/>
-                </StackPanel>
+            <TabItem Header="Мои записи">
+                <DataGrid x:Name="AppointmentsGrid" AutoGenerateColumns="False" Margin="10">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Услуга" Binding="{Binding Service.Name}" Width="*"/>
+                        <DataGridTextColumn Header="Мастер" Binding="{Binding Master.FullName}" Width="*"/>
+                        <DataGridTextColumn Header="Дата и время" Binding="{Binding AppointmentDateTime, StringFormat=dd.MM.yyyy HH:mm}" Width="150"/>
+                        <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
 
-                <StackPanel Orientation="Horizontal" Margin="0,5">
-                    <TextBlock Text="Логин:" Width="100" FontWeight="Bold"/>
-                    <TextBlock x:Name="LoginText"/>
-                </StackPanel>
-
-                <StackPanel Orientation="Horizontal" Margin="0,5">
-                    <TextBlock Text="Роль:" Width="100" FontWeight="Bold"/>
-                    <TextBlock x:Name="RoleText"/>
-                </StackPanel>
-
-                <Button Content="Выйти" Click="Logout_Click" 
-                        Width="150" Height="35" Margin="0,20,0,0" 
-                        Background="#E74C3C" Foreground="White"/>
-            </StackPanel>
-        </TabItem>
-
-        <TabItem Header="Мои записи">
-            <DataGrid x:Name="AppointmentsGrid" AutoGenerateColumns="False" Margin="10">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Услуга" Binding="{Binding Service.Name}" Width="*"/>
-                    <DataGridTextColumn Header="Мастер" Binding="{Binding Master.FullName}" Width="*"/>
-                    <DataGridTextColumn Header="Дата и время" Binding="{Binding AppointmentDateTime, StringFormat=dd.MM.yyyy HH:mm}" Width="150"/>
-                    <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="100"/>
-                </DataGrid.Columns>
-            </DataGrid>
-        </TabItem>
-
-        <TabItem Header="Мои заказы">
-            <DataGrid x:Name="OrdersGrid" AutoGenerateColumns="False" Margin="10">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="№ заказа" Binding="{Binding Id}" Width="80"/>
-                    <DataGridTextColumn Header="Дата" Binding="{Binding OrderDate, StringFormat=dd.MM.yyyy}" Width="100"/>
-                    <DataGridTextColumn Header="Сумма" Binding="{Binding TotalAmount, StringFormat={}{0:C}}" Width="100"/>
-                    <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="*"/>
-                </DataGrid.Columns>
-            </DataGrid>
-        </TabItem>
-    </TabControl>
+            <TabItem Header="Мои заказы">
+                <DataGrid x:Name="OrdersGrid" AutoGenerateColumns="False" Margin="10">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="№ заказа" Binding="{Binding Id}" Width="80"/>
+                        <DataGridTextColumn Header="Дата" Binding="{Binding OrderDate, StringFormat=dd.MM.yyyy}" Width="100"/>
+                        <DataGridTextColumn Header="Сумма" Binding="{Binding TotalAmount, StringFormat={}{0:C}}" Width="100"/>
+                        <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+    </Grid>
 </Window>

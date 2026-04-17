@@ -1,39 +1,195 @@
 ﻿<Window x:Class="CosmicLodge.Views.ManagerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Панель менеджера" Height="550" Width="900"
+        Title="Панель менеджера" Height="650" Width="1000"
         WindowStartupLocation="CenterOwner">
 
-    <Grid Margin="10">
+    <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="Панель менеджера" FontSize="20" FontWeight="Bold" 
-                   HorizontalAlignment="Center" Margin="0,0,0,15"/>
-
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-            <TextBlock Text="Мастер:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-            <ComboBox x:Name="MasterFilter" Width="200" SelectionChanged="MasterFilter_SelectionChanged"/>
-
-            <TextBlock Text="Дата:" VerticalAlignment="Center" Margin="20,0,10,0"/>
-            <DatePicker x:Name="DateFilter" SelectedDateChanged="DateFilter_SelectedDateChanged"/>
-
-            <Button Content="Обновить" Click="Refresh_Click" Width="80" Margin="20,0,0,0"/>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,10,0,0">
+            <Button Content="← Назад" Click="Back_Click" Width="80" Height="30"/>
         </StackPanel>
 
-        <DataGrid Grid.Row="2" x:Name="AppointmentsGrid" AutoGenerateColumns="False" 
-                  IsReadOnly="True">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Клиент" Binding="{Binding Client.FullName}" Width="150"/>
-                <DataGridTextColumn Header="Мастер" Binding="{Binding Master.FullName}" Width="150"/>
-                <DataGridTextColumn Header="Услуга" Binding="{Binding Service.Name}" Width="150"/>
-                <DataGridTextColumn Header="Дата и время" Binding="{Binding AppointmentDateTime, StringFormat=dd.MM.yyyy HH:mm}" Width="150"/>
-                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="80"/>
-                <DataGridTextColumn Header="Комментарий" Binding="{Binding Comment}" Width="*"/>
-            </DataGrid.Columns>
-        </DataGrid>
+        <TabControl Grid.Row="1" Margin="10">
+            <TabItem Header="Записи">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Новая запись" Click="AddAppointment_Click" 
+                                Background="#4CAF50" Foreground="White" Width="120" Margin="0,0,10,0"/>
+                        <Button Content="Редактировать" Click="EditAppointment_Click" 
+                                Background="#2196F3" Foreground="White" Width="120" Margin="0,0,10,0"/>
+                        <Button Content="Отменить" Click="CancelAppointment_Click" 
+                                Background="#FF9800" Foreground="White" Width="100"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Мастер:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox x:Name="MasterFilter" Width="200" SelectionChanged="MasterFilter_SelectionChanged"/>
+
+                        <TextBlock Text="Дата:" VerticalAlignment="Center" Margin="20,0,10,0"/>
+                        <DatePicker x:Name="DateFilter" SelectedDateChanged="DateFilter_SelectedDateChanged"/>
+
+                        <Button Content="Обновить" Click="Refresh_Click" Width="80" Margin="20,0,0,0"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="2" x:Name="AppointmentsGrid" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Клиент" Binding="{Binding Users.FullName}" Width="150"/>
+                            <DataGridTextColumn Header="Мастер" Binding="{Binding Users1.FullName}" Width="150"/>
+                            <DataGridTextColumn Header="Услуга" Binding="{Binding Services.Name}" Width="150"/>
+                            <DataGridTextColumn Header="Дата и время" Binding="{Binding AppointmentDateTime, StringFormat=dd.MM.yyyy HH:mm}" Width="150"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="80"/>
+                            <DataGridTextColumn Header="Комментарий" Binding="{Binding Comment}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Заказы">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Выдать заказ" Click="CompleteOrder_Click" 
+                                Background="#4CAF50" Foreground="White" Width="120"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" x:Name="OrdersGrid" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№ заказа" Binding="{Binding Id}" Width="80"/>
+                            <DataGridTextColumn Header="Клиент" Binding="{Binding Users.FullName}" Width="150"/>
+                            <DataGridTextColumn Header="Дата заказа" Binding="{Binding OrderDate, StringFormat=dd.MM.yyyy}" Width="100"/>
+                            <DataGridTextColumn Header="Дата доставки" Binding="{Binding DeliveryDate, StringFormat=dd.MM.yyyy}" Width="100"/>
+                            <DataGridTextColumn Header="Сумма" Binding="{Binding TotalAmount, StringFormat={}{0:C}}" Width="100"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Товары">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить" Click="AddProduct_Click" 
+                                Background="#4CAF50" Foreground="White" Width="80" Margin="0,0,10,0"/>
+                        <Button Content="Редактировать" Click="EditProduct_Click" 
+                                Background="#2196F3" Foreground="White" Width="100" Margin="0,0,10,0"/>
+                        <Button Content="Заморозить/Разморозить" Click="ToggleProductAvailable_Click" 
+                                Background="#FF9800" Foreground="White" Width="160" Margin="0,0,10,0"/>
+                        <Button Content="Скидка" Click="SetProductDiscount_Click" 
+                                Background="#9C27B0" Foreground="White" Width="100"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" x:Name="ProductsGrid" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="200"/>
+                            <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:C}}" Width="80"/>
+                            <DataGridTextColumn Header="Скидка" Binding="{Binding Discount, StringFormat={}{0}%}" Width="60"/>
+                            <DataGridTextColumn Header="Тип" Binding="{Binding ProductTypes.Name}" Width="100"/>
+                            <DataGridTextColumn Header="Производитель" Binding="{Binding Manufacturers.Name}" Width="120"/>
+                            <DataGridCheckBoxColumn Header="Доступен" Binding="{Binding IsAvailable}" Width="70"/>
+                            <DataGridTextColumn Header="Остаток" Binding="{Binding StockQuantity}" Width="70"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Производители">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить" Click="AddManufacturer_Click" 
+                                Background="#4CAF50" Foreground="White" Width="80" Margin="0,0,10,0"/>
+                        <Button Content="Редактировать" Click="EditManufacturer_Click" 
+                                Background="#2196F3" Foreground="White" Width="100" Margin="0,0,10,0"/>
+                        <Button Content="Удалить" Click="DeleteManufacturer_Click" 
+                                Background="#E74C3C" Foreground="White" Width="80"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" x:Name="ManufacturersGrid" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="200"/>
+                            <DataGridTextColumn Header="Страна" Binding="{Binding Country}" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Типы товаров">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить" Click="AddProductType_Click" 
+                                Background="#4CAF50" Foreground="White" Width="80" Margin="0,0,10,0"/>
+                        <Button Content="Редактировать" Click="EditProductType_Click" 
+                                Background="#2196F3" Foreground="White" Width="100" Margin="0,0,10,0"/>
+                        <Button Content="Удалить" Click="DeleteProductType_Click" 
+                                Background="#E74C3C" Foreground="White" Width="80"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" x:Name="ProductTypesGrid" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="300"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Услуги">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить" Click="AddService_Click" 
+                                Background="#4CAF50" Foreground="White" Width="80" Margin="0,0,10,0"/>
+                        <Button Content="Редактировать" Click="EditService_Click" 
+                                Background="#2196F3" Foreground="White" Width="100" Margin="0,0,10,0"/>
+                        <Button Content="Удалить" Click="DeleteService_Click" 
+                                Background="#E74C3C" Foreground="White" Width="80"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" x:Name="ServicesGrid" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="200"/>
+                            <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:C}}" Width="100"/>
+                            <DataGridTextColumn Header="Длительность" Binding="{Binding DurationMinutes, StringFormat={}{0} мин}" Width="80"/>
+                            <DataGridCheckBoxColumn Header="Активна" Binding="{Binding IsActive}" Width="70"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
     </Grid>
 </Window>

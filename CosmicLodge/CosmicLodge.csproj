@@ -136,11 +136,23 @@
     <Compile Include="Views\AdminWindow.xaml.cs">
       <DependentUpon>AdminWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\AppointmentWindow.xaml.cs">
-      <DependentUpon>AppointmentWindow.xaml</DependentUpon>
+    <Compile Include="Views\AppointmentDetailForMasterWindow.xaml.cs">
+      <DependentUpon>AppointmentDetailForMasterWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\AppointmentDetailWindow.xaml.cs">
+      <DependentUpon>AppointmentDetailWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\CartWindow.xaml.cs">
       <DependentUpon>CartWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\CreateAppointmentWindow.xaml.cs">
+      <DependentUpon>CreateAppointmentWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\DeliveryDateWindow.xaml.cs">
+      <DependentUpon>DeliveryDateWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\EditAppointmentWindow.xaml.cs">
+      <DependentUpon>EditAppointmentWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\LoginWindow.xaml.cs">
       <DependentUpon>LoginWindow.xaml</DependentUpon>
@@ -216,11 +228,27 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\AppointmentWindow.xaml">
+    <Page Include="Views\AppointmentDetailForMasterWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\AppointmentDetailWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\CartWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\CreateAppointmentWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\DeliveryDateWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\EditAppointmentWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

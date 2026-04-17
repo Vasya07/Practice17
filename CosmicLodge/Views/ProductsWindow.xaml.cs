@@ -123,13 +123,13 @@ namespace CosmicLodge.Views
             {
                 if (product.StockQuantity > 0)
                 {
-                    stockStatusText.Text = $"✓ В наличии: {product.StockQuantity} шт.";
+                    stockStatusText.Text = $"В наличии: {product.StockQuantity} шт.";
                     stockStatusText.Foreground = Brushes.Green;
                     stockStatusText.Visibility = Visibility.Visible;
                 }
                 else
                 {
-                    stockStatusText.Text = "✗ Нет в наличии";
+                    stockStatusText.Text = "Нет в наличии";
                     stockStatusText.Foreground = Brushes.Red;
                     stockStatusText.Visibility = Visibility.Visible;
                 }
@@ -280,6 +280,15 @@ namespace CosmicLodge.Views
                 var cartItem = Core.Context.CartItems
                     .FirstOrDefault(c => c.UserId == SessionManager.CurrentUser.Id && c.ProductId == product.Id);
 
+                int newQuantity = (cartItem?.Quantity ?? 0) + 1;
+
+                if (newQuantity > product.StockQuantity)
+                {
+                    MessageBox.Show($"Нельзя добавить больше, чем есть на складе. Доступно: {product.StockQuantity} шт.",
+                        "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
                 if (cartItem != null)
                 {
                     cartItem.Quantity++;
@@ -310,6 +319,11 @@ namespace CosmicLodge.Views
         private void Back_Click(object sender, RoutedEventArgs e)
         {
             this.Close();
+        }
+
+        public void RefreshProductsList()
+        {
+            RefreshProducts();
         }
     }
 }

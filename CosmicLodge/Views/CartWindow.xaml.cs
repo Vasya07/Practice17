@@ -55,6 +55,13 @@ namespace CosmicLodge.Views
             var item = button?.Tag as CartItemViewModel;
             if (item != null)
             {
+                if (item.Quantity + 1 > item.Product.StockQuantity)
+                {
+                    MessageBox.Show($"Недостаточно товара на складе. Доступно: {item.Product.StockQuantity} шт.",
+                        "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
                 item.Quantity++;
                 item.CartItem.Quantity = item.Quantity;
                 Core.Context.SaveChanges();
@@ -114,7 +121,7 @@ namespace CosmicLodge.Views
             }
         }
 
-        private void Checkout_Click(object sender, RoutedEventArgs e)
+        private async void Checkout_Click(object sender, RoutedEventArgs e)
         {
             if (!_cartItems.Any())
             {
@@ -122,45 +129,90 @@ namespace CosmicLodge.Views
                 return;
             }
 
-            try
+            foreach (var item in _cartItems)
             {
-                var order = new Orders
+                var currentProduct = Core.Context.Products.FirstOrDefault(p => p.Id == item.Product.Id);
+                if (currentProduct == null)
                 {
-                    UserId = SessionManager.CurrentUser.Id,
-                    OrderDate = DateTime.Now,
-                    DeliveryDate = DateTime.Now.AddDays(3),
-                    PaymentMethod = 2, // Card
-                    Status = "Новый",
-                    TotalAmount = _cartItems.Sum(i => i.TotalPrice)
-                };
-
-                Core.Context.Orders.Add(order);
-                Core.Context.SaveChanges();
-
-                foreach (var item in _cartItems)
-                {
-                    var orderItem = new OrderItems
-                    {
-                        OrderId = order.Id,
-                        ProductId = item.Product.Id,
-                        Quantity = item.Quantity,
-                        PriceAtPurchase = item.Product.Price * (1 - item.Product.Discount / 100)
-                    };
-                    Core.Context.OrderItems.Add(orderItem);
-                    Core.Context.CartItems.Remove(item.CartItem);
+                    MessageBox.Show($"Товар '{item.Product.Name}' больше не существует", "Ошибка",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
                 }
 
-                Core.Context.SaveChanges();
-
-                MessageBox.Show($"Заказ #{order.Id} оформлен!\nСумма: {order.TotalAmount:C}\nДоставка: {order.DeliveryDate:dd.MM.yyyy}",
-                    "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                LoadCart();
+                if (currentProduct.StockQuantity < item.Quantity)
+                {
+                    MessageBox.Show($"Недостаточно товара '{item.Product.Name}'. Доступно: {currentProduct.StockQuantity} шт.",
+                        "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
             }
-            catch (Exception ex)
+
+            var deliveryWindow = new DeliveryDateWindow();
+            if (deliveryWindow.ShowDialog() == true && deliveryWindow.IsConfirmed)
             {
-                MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                try
+                {
+                    var order = new Orders
+                    {
+                        UserId = SessionManager.CurrentUser.Id,
+                        OrderDate = DateTime.Now,
+                        DeliveryDate = deliveryWindow.SelectedDate,
+                        PaymentMethod = deliveryWindow.PaymentMethod,
+                        Status = "Новый",
+                        TotalAmount = _cartItems.Sum(i => i.TotalPrice)
+                    };
+
+                    Core.Context.Orders.Add(order);
+                    Core.Context.SaveChanges();
+
+                    foreach (var item in _cartItems)
+                    {
+                        var orderItem = new OrderItems
+                        {
+                            OrderId = order.Id,
+                            ProductId = item.Product.Id,
+                            Quantity = item.Quantity,
+                            PriceAtPurchase = item.Product.Price * (1 - item.Product.Discount / 100)
+                        };
+                        Core.Context.OrderItems.Add(orderItem);
+
+                        var product = Core.Context.Products.FirstOrDefault(p => p.Id == item.Product.Id);
+                        if (product != null)
+                        {
+                            if (product.StockQuantity < item.Quantity)
+                            {
+                                Core.Context.Orders.Remove(order);
+                                Core.Context.SaveChanges();
+                                MessageBox.Show($"Ошибка: недостаточно товара '{product.Name}'", "Ошибка",
+                                    MessageBoxButton.OK, MessageBoxImage.Error);
+                                return;
+                            }
+
+                            product.StockQuantity -= item.Quantity;
+                        }
+
+                        Core.Context.CartItems.Remove(item.CartItem);
+                    }
+
+                    Core.Context.SaveChanges();
+
+                    MessageBox.Show($"Заказ #{order.Id} оформлен!\nСумма: {order.TotalAmount:C}\nДоставка: {order.DeliveryDate:dd.MM.yyyy}",
+                        "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                    LoadCart();
+                    var productsWindow = Application.Current.Windows.OfType<ProductsWindow>().FirstOrDefault();
+                    productsWindow?.RefreshProductsList();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
+        }
+
+        private void Back_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
         }
     }
 }

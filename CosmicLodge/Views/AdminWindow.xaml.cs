@@ -52,7 +52,7 @@ namespace CosmicLodge.Views
             var totalOrders = Core.Context.Orders.Count();
             var totalOrderRevenue = Core.Context.Orders.Sum(o => (decimal?)o.TotalAmount) ?? 0;
 
-            var stats = $"=== СТАТИСТИКА СИСТЕМЫ ===\n\n";
+            var stats = $"СТАТИСТИКА СИСТЕМЫ\n\n";
             stats += $"ПОЛЬЗОВАТЕЛИ:\n";
             stats += $"  Всего: {totalUsers}\n";
             stats += $"  Клиентов: {totalClients}\n";
@@ -223,6 +223,10 @@ namespace CosmicLodge.Views
                 SessionManager.Logout();
                 Close();
             }
+        }
+        private void Back_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
         }
     }
 }

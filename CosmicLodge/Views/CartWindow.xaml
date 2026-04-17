@@ -7,13 +7,18 @@
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Моя корзина" FontSize="24" FontWeight="Bold" Margin="0,0,0,10"/>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="← Назад" Click="Back_Click" Width="80" Height="30"/>
+        </StackPanel>
 
-        <ScrollViewer Grid.Row="1">
+        <TextBlock Grid.Row="1" Text="Моя корзина" FontSize="24" FontWeight="Bold" Margin="0,0,0,10"/>
+
+        <ScrollViewer Grid.Row="2">
             <ItemsControl x:Name="CartItemsControl">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -50,7 +55,7 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <Border Grid.Row="2" Background="#F5F5F5" Padding="15" Margin="0,10,0,0" CornerRadius="8">
+        <Border Grid.Row="3" Background="#F5F5F5" Padding="15" Margin="0,10,0,0" CornerRadius="8">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>

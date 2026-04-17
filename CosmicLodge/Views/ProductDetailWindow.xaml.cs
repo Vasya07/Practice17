@@ -91,5 +91,9 @@ namespace CosmicLodge.Views
                 MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка");
             }
         }
+        private void Back_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
+        }
     }
 }
